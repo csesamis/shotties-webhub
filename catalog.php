@@ -29,7 +29,11 @@ require 'header.php';
             <?php if (is_file($imageFile)): ?>
                 <img class="item-image" src="<?= htmlspecialchars($img) ?>" alt="<?= htmlspecialchars($name) ?>" loading="lazy">
             <?php else: ?>
-                <div class="item-image item-placeholder" aria-hidden="true"><?= $data['glyph'] ?></div>
+                <div class="item-image item-placeholder tone-<?= crc32($name) % 5 ?>" aria-hidden="true">
+                    <span class="tile-glyph"><?= $data['glyph'] ?></span>
+                    <span class="tile-name"><?= htmlspecialchars($name) ?></span>
+                    <span class="tile-brand">ShottiesHub</span>
+                </div>
             <?php endif; ?>
             <h3><?= htmlspecialchars($name) ?></h3>
             <p class="item-note"><?= htmlspecialchars($note) ?></p>

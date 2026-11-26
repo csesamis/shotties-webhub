@@ -19,7 +19,8 @@
         player.classList.toggle('is-collapsed', collapsed);
         toggle.setAttribute('aria-expanded', String(!collapsed));
     }
-    setCollapsed(store.get() === '1');
+    // Collapsed unless the visitor has opened it during this session.
+    setCollapsed(store.get() !== '0');
     toggle.addEventListener('click', function () {
         const collapsed = !player.classList.contains('is-collapsed');
         setCollapsed(collapsed);

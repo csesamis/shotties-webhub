@@ -15,14 +15,14 @@ function spotify_embed_url(string $link): ?string
 $embedUrl = spotify_embed_url($spotifyLink);
 if ($embedUrl !== null):
 ?>
-<aside id="music-player" class="music-player" aria-label="Background music">
+<aside id="music-player" class="music-player is-collapsed" aria-label="Background music">
     <div id="music-panel" class="music-panel">
-        <iframe title="Spotify player" src="<?= htmlspecialchars($embedUrl) ?>" width="100%" height="152"
+        <iframe title="Spotify player" src="<?= htmlspecialchars($embedUrl) ?>" width="100%" height="80"
                 style="border:0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-        <p class="music-note">Press play to start the music. <a class="music-open" href="<?= htmlspecialchars(trim($spotifyLink)) ?>" target="_blank" rel="noopener">Open in Spotify</a></p>
+        <p class="music-note">Music for browsing. <a class="music-open" href="<?= htmlspecialchars(trim($spotifyLink)) ?>" target="_blank" rel="noopener">Open in Spotify</a></p>
     </div>
-    <button type="button" class="music-toggle" aria-expanded="true" aria-controls="music-panel">
-        <span aria-hidden="true">&#9834;</span> Music
+    <button type="button" class="music-toggle" aria-expanded="false" aria-controls="music-panel">
+        <span class="music-icon" aria-hidden="true">&#9834;</span><span>Music</span>
     </button>
 </aside>
 <script src="js/site.js" defer></script>

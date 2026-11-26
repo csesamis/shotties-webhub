@@ -30,9 +30,9 @@ require 'header.php';
 <section class="how">
     <h2>What you can do here</h2>
     <ul>
-        <li><strong>Browse merch</strong>Albums, lightsticks and photocards, all priced in RM.</li>
-        <li><strong>Join meetups</strong>Book a spot at trading sessions and fan events near you.</li>
-        <li><strong>Show your collection</strong>Share your binder or haul with the community.</li>
+        <li><strong>Browse merch</strong><span>Albums, lightsticks and photocards, all priced in RM.</span></li>
+        <li><strong>Join meetups</strong><span>Book a spot at trading sessions and fan events in Kuching.</span></li>
+        <li><strong>Show your collection</strong><span>Share your binder or haul with the community.</span></li>
     </ul>
 </section>
 <?php require 'footer.php'; ?>
