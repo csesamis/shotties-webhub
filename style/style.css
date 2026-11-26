@@ -277,6 +277,7 @@ main { padding: 0 var(--gutter); min-height: 60vh; }
 .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1.2rem 0; padding: .8rem; border-radius: var(--radius); background: var(--surface); }
 .toolbar input[type="search"], .toolbar select { padding: .55rem .9rem; font: inherit; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); }
 .toolbar input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.toolbar input[type="search"]:focus, .toolbar select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 0, 128, .15); }
 .toolbar .spacer { flex: 1; }
 .result-count { color: var(--muted); margin: 0 0 .6rem; font-size: .92rem; }
 .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line); }
