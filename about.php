@@ -1,4 +1,6 @@
 <?php
+require_once 'auth.php';
+
 $pageTitle = 'About';
 
 // Paste the unlisted YouTube link here once the demo video is uploaded.
@@ -8,72 +10,52 @@ require 'header.php';
 ?>
 <section class="page-intro">
     <h1>About ShottiesHub</h1>
-    <p>What I built, why I built it, and what is still to come.</p>
+    <p>A report on how Assignment 2 went.</p>
 </section>
 
 <div class="about">
     <section>
-        <h2>What problem does it solve, and why did I choose it?</h2>
+        <h2>What tasks have I not attempted or not completed?</h2>
         <ul>
-            <li>Fans buying and trading K-pop merch online can overpay or get scammed, and it is hard to find other fans nearby. ShottiesHub brings merch listings, meetups and a community showcase into one place for LNGSHOT fans (Shotties) in Malaysia.</li>
-            <li>I chose it because I am genuinely interested in the group, and that made me far more motivated to work on this assignment.</li>
-            <li>I enjoyed learning and exploring what I could build, and choosing which pictures to use.</li>
-            <li>I also hope it can help Shotties in Sarawak find each other, make friends and enjoy this fandom together.</li>
+            <li>Every task in the brief is attempted and working.</li>
+            <li>The Trade Checker finds cards by name, category or a close spelling. It does not use image recognition or an outside service.</li>
+            <li>The catalogue's Order buttons still lead to a placeholder page, because ordering is not part of this assignment.</li>
+            <li>The admin tables show every row on one page, without pagination.</li>
+            <li>The demo video has not been added yet. Its link will appear below.</li>
         </ul>
     </section>
 
     <section>
-        <h2>Which PHP version is used?</h2>
+        <h2>Which parts did I have the most trouble with?</h2>
         <ul>
-            <li>PHP <?= htmlspecialchars(phpversion()) ?> (generated with <code>phpversion()</code>)</li>
+            <li>Moving from text files to a database. Every page that read the old session or data file had to change, and the session now stores only the email and account type.</li>
+            <li>Making file uploads safe. Checking the file name is not enough, so each upload is checked for size, extension, real content type and file signature, then saved under a random name.</li>
+            <li>Keeping the Spotify player playing between pages. Normal page loads restart it, so pages are loaded in the background and only the content is swapped.</li>
+            <li>The Spotify embed on phones. Its play button does not always show or play there, so the player has an "Open in Spotify" button as a fallback.</li>
         </ul>
     </section>
 
     <section>
-        <h2>Which tasks have I completed?</h2>
+        <h2>What would I do better next time?</h2>
         <ul>
-            <li>Task 1: Home page (<code>index.php</code>) with an introduction, random photos and three buttons</li>
-            <li>Task 2: Main menu (<code>mainmenu.php</code>) with a navigation bar, home and logout buttons, and four option cards</li>
-            <li>Task 3: Catalogue (<code>catalog.php</code>) with 3 categories and 6 items in each</li>
-            <li>Task 4: Activities (<code>activities.php</code>) showing type, date and time, price and venue</li>
-            <li>Task 5: Community (<code>community.php</code>) listing stored contributions with a photo each</li>
-            <li>Task 6: Contribution detail (<code>community_detail.php</code>)</li>
-            <li>Task 7: Student profile (<code>profile.php</code>)</li>
-            <li>Task 8: Update profile (<code>update_profile.php</code>), including default avatars by gender and a list of the member's activity registrations</li>
-            <li>Task 9: Registration form (<code>registration.php</code>)</li>
-            <li>Task 10: Process registration (<code>process_registration.php</code>) with validation and a unique email check</li>
-            <li>Task 11: Activity registration (<code>activity_reg.php</code>) with validation and one booking per email per activity</li>
-            <li>Task 12: Login (<code>login.php</code>)</li>
-            <li>Task 13: This about page</li>
-            <li>Task 14: Floating music player , i just wanted to have this.. (<code>player.php</code>)</li>
+            <li>Plan the database and the session design first, before building pages on top of them.</li>
+            <li>Write automated tests early, instead of checking each form by hand.</li>
+            <li>Add pagination to the admin lists, and a way to approve several entries at once.</li>
+            <li>Test on a real phone from the start, not at the end.</li>
         </ul>
     </section>
 
     <section>
-        <h2>Which tasks have I not attempted or not completed?</h2>
+        <h2>What extension features or extra challenges did I attempt?</h2>
         <ul>
-            <li>The order page that the catalogue buttons lead to is a placeholder, because it is built in Assignment 2.</li>
-            <li>The Trade Checker (smart feature) is a placeholder page, reserved for Assignment 2.</li>
-            <li>Uploading a community contribution is not available yet, also reserved for Assignment 2. The existing contributions are sample data.</li>
-            <li>The demo video has not been recorded yet. Its link will be added below.</li>
-        </ul>
-    </section>
-
-    <section>
-        <h2>Which frameworks and third-party libraries did I use?</h2>
-        <ul>
-            <li>Embedded spotify player that loads from open.spotify.com. The site uses plain HTML5, CSS3, PHP and a small amount of vanilla JavaScript (swapping the default avatar when the gender changes).</li>
-            <li>Fonts are the visitor's own system fonts, so nothing is loaded from outside.</li>
-        </ul>
-    </section>
-
-    <section>
-        <h2>Design decisions worth knowing</h2>
-        <ul>
-            <li>Passwords are stored as hashes using PHP's <code>password_hash()</code> and checked with <code>password_verify()</code>, so they are never saved as plain text. Password fields are masked on screen.</li>
-            <li>Data files live inside the project, under <code>data/</code> (users, activity registrations and community posts), and use relative paths so the site works when moved.</li>
-            <li>Login errors use one generic message, so the page never reveals whether an email is registered.</li>
-            <li>The shared header, footer, data lists and file-handling functions are written once and reused across pages.</li>
+            <li>Approve and Reject buttons that update the row in place with JavaScript, with a normal form as the fallback.</li>
+            <li>Search and filters on every admin list.</li>
+            <li>A Trade Checker with live name suggestions and a spelling-tolerant search.</li>
+            <li>A floating Spotify player that keeps playing while visitors move between pages.</li>
+            <li>Server-side upload checks (real content type and file signature), random file names, and upload folders that cannot run scripts.</li>
+            <li>Security: hashed passwords, prepared statements for every query, a hidden token on every form to block forged requests, and a new session ID at login.</li>
+            <li>A responsive layout, skip link, visible keyboard focus and labelled form fields.</li>
+            <li>The database and all five tables are created and filled with sample data automatically on first visit.</li>
         </ul>
     </section>
 
@@ -90,9 +72,20 @@ require 'header.php';
         </ul>
     </section>
 
+    <section>
+        <h2>Notes for testing</h2>
+        <ul>
+            <li>Start Apache and MySQL in XAMPP, then open <code>COS30020/index.php</code>. The database <code>shotties_hub</code> and its tables are created on the first page load.</li>
+            <li>Admin login: <code>admin@swin.edu.my</code> / <code>admin</code>.</li>
+            <li>Sample member login: <code>aisyah@example.com</code> / <code>Shottie1!</code> (the other sample members use the same password).</li>
+            <li>File names differ slightly from the brief: <code>mainmenu.php</code>, <code>mainmenu_admin.php</code> and <code>trade_check.php</code> (the smart feature page).</li>
+            <li>Extra columns beyond the brief: <code>activity_title</code> in the activity table, <code>title</code> and <code>description</code> in the community table, <code>resume_file</code> in the user table and <code>submitted_by</code> in the smart feature table.</li>
+        </ul>
+    </section>
+
     <p class="about-links">
         <a class="btn" href="index.php">Back to home page</a>
-        <a class="btn btn-outline" href="profile.php">Student profile</a>
+        <?php if (is_logged_in('user')): ?><a class="btn btn-outline" href="profile.php">My profile</a><?php endif; ?>
     </p>
 </div>
 <?php require 'footer.php'; ?>

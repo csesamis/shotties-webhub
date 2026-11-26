@@ -1,15 +1,11 @@
 <?php
-session_start();
-require 'functions.php';
-require 'activities_data.php';
+require_once 'auth.php';
+require_once 'db.php';
+require_once 'functions.php';
+require_once 'activities_data.php';
+$account = require_login('user');
 
-// Booking needs an account: send visitors to the main menu to log in or register.
-if (!isset($_SESSION['user'])) {
-    header('Location: mainmenu.php?login_required=1');
-    exit;
-}
-$user = $_SESSION['user'];
-
+$pdo = db();
 $activities = get_activities();
 $titles = array_column($activities, 'title');
 
@@ -19,7 +15,7 @@ function validate_booking(array $in, array $titles): array
     $errors = [];
     $labels = [
         'first_name' => 'First name', 'last_name' => 'Last name', 'contact' => 'Contact number',
-        'email' => 'Email', 'when' => 'Activity date and time', 'title' => 'Activity title',
+        'when' => 'Activity date and time', 'title' => 'Activity title',
     ];
     foreach ($labels as $field => $label) {
         if ($in[$field] === '') {
@@ -31,15 +27,8 @@ function validate_booking(array $in, array $titles): array
             $errors[] = "$label can only contain letters and spaces (up to 50 characters).";
         }
     }
-    // Digits with optional leading +, spaces and hyphens; 9 to 15 digits in total.
-    if ($in['contact'] !== '') {
-        $digits = preg_replace('/\D/', '', $in['contact']);
-        if (!preg_match('/^\+?[0-9][0-9 \-]*$/', $in['contact']) || strlen($digits) < 9 || strlen($digits) > 15) {
-            $errors[] = 'Contact number must have 9 to 15 digits (for example 012-345 6789).';
-        }
-    }
-    if ($in['email'] !== '' && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Email is not in a valid format (for example name@example.com).';
+    if ($in['contact'] !== '' && ($message = contact_error($in['contact']))) {
+        $errors[] = $message;
     }
     if ($in['when'] !== '') {
         $when = DateTime::createFromFormat('!Y-m-d\TH:i', $in['when']);
@@ -55,15 +44,19 @@ function validate_booking(array $in, array $titles): array
     return $errors;
 }
 
-$errors = [];
+// Start from the member's own details so they do not retype them.
+$stmt = $pdo->prepare('SELECT first_name, last_name FROM user_table WHERE email = ?');
+$stmt->execute([$account['email']]);
+$user = $stmt->fetch() ?: ['first_name' => '', 'last_name' => ''];
+
 $values = [
     'first_name' => $user['first_name'],
     'last_name'  => $user['last_name'],
     'contact'    => '',
-    'email'      => $user['email'],
     'when'       => '',
     'title'      => '',
 ];
+$errors = [];
 
 // Arriving from activities.php: pre-fill the chosen activity.
 foreach ($activities as $a) {
@@ -78,42 +71,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $posted = $_POST[$field] ?? '';
         $values[$field] = is_string($posted) ? trim($posted) : '';
     }
-    $values['email'] = strtolower($values['email']);
 
-    $errors = validate_booking($values, $titles);
+    $errors = csrf_valid() ? validate_booking($values, $titles) : ['Your session expired. Please try again.'];
 
     if (!$errors) {
         // Use the official spelling of the title so duplicates are detected reliably.
         $values['title'] = $titles[array_search(strtolower($values['title']), array_map('strtolower', $titles), true)];
-        $when = DateTime::createFromFormat('!Y-m-d\TH:i', $values['when'])->format('d-m-Y H:i');
+        $when = DateTime::createFromFormat('!Y-m-d\TH:i', $values['when']);
 
-        $record = implode('|', [
-            'First Name:' . $values['first_name'],
-            'LastName:'   . $values['last_name'],
-            'Contact:'    . $values['contact'],
-            'Email:'      . $values['email'],
-            'DateTime:'   . $when,
-            'Activity:'   . $values['title'],
-        ]);
+        // One registration per member per activity.
+        $exists = $pdo->prepare('SELECT COUNT(*) FROM activity_table WHERE email = ? AND activity_title = ?');
+        $exists->execute([$account['email'], $values['title']]);
 
-        // One booking per email per activity.
-        $result = append_record_if_unique(
-            ACTIVITY_DIR,
-            ACTIVITY_FILE,
-            $record,
-            fn(array $existing) => isset($existing['Email'], $existing['Activity'])
-                && strtolower($existing['Email']) === $values['email']
-                && strtolower($existing['Activity']) === strtolower($values['title'])
-        );
-
-        if ($result === 'saved') {
-            $_SESSION['booking_done'] = ['title' => $values['title'], 'when' => $when, 'email' => $values['email']];
+        if ((int) $exists->fetchColumn() > 0) {
+            $errors[] = 'You are already registered for ' . $values['title'] . '.';
+        } else {
+            $pdo->prepare('INSERT INTO activity_table (email, first_name, last_name, activity_title, date, time, contact_number, status) VALUES (?,?,?,?,?,?,?,?)')
+                ->execute([
+                    $account['email'], $values['first_name'], $values['last_name'], $values['title'],
+                    $when->format('Y-m-d'), $when->format('H:i:s'), $values['contact'], 'pending',
+                ]);
+            $_SESSION['booking_done'] = ['title' => $values['title'], 'when' => $when->format('D, j M Y, g:i A')];
             header('Location: activity_reg.php?registered=1');
             exit;
         }
-        $errors[] = $result === 'duplicate'
-            ? $values['email'] . ' is already registered for ' . $values['title'] . '.'
-            : 'Sorry, we could not save your registration. Please try again later.';
     }
 }
 
@@ -130,13 +111,13 @@ require 'header.php';
 <?php if ($done): ?>
 <section class="page-intro">
     <h1>You're registered</h1>
-    <p>See you there, Shottie.</p>
+    <p>Your spot is pending until an admin confirms it. See you there, Shottie.</p>
 </section>
 <div class="form-card">
     <dl class="activity-details">
         <div><dt>Activity</dt><dd><?= htmlspecialchars($done['title']) ?></dd></div>
         <div><dt>Date and time</dt><dd><?= htmlspecialchars($done['when']) ?></dd></div>
-        <div><dt>Booked for</dt><dd><?= htmlspecialchars($done['email']) ?></dd></div>
+        <div><dt>Status</dt><dd><?= status_badge('pending') ?></dd></div>
     </dl>
     <div class="form-actions">
         <a class="btn" href="activities.php">Back to activities</a>
@@ -150,6 +131,7 @@ require 'header.php';
 </section>
 
 <form class="form-card" action="activity_reg.php" method="post" novalidate>
+    <?= csrf_field() ?>
     <?php if ($errors): ?>
         <div class="error-list" role="alert">
             <strong>Please fix the following:</strong>
@@ -178,8 +160,8 @@ require 'header.php';
             <input type="text" id="contact" name="contact" inputmode="tel" autocomplete="tel" value="<?= htmlspecialchars($values['contact']) ?>" placeholder="012-345 6789">
         </div>
         <div class="field">
-            <label for="email">Email</label>
-            <input type="text" id="email" name="email" inputmode="email" autocomplete="email" value="<?= htmlspecialchars($values['email']) ?>">
+            <label for="email">Email (from your account)</label>
+            <input type="text" id="email" value="<?= htmlspecialchars($account['email']) ?>" readonly>
         </div>
     </div>
 

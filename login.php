@@ -1,41 +1,33 @@
 <?php
-session_start();
-require 'functions.php';
+require_once 'auth.php';
+require_once 'db.php';
+require_once 'functions.php';
 
-// Already logged in: nothing to do here.
-if (isset($_SESSION['user'])) {
-    header('Location: mainmenu.php');
+// Already logged in: go straight to the right menu.
+if (is_logged_in()) {
+    header('Location: ' . home_page_for($_SESSION['type']));
     exit;
 }
+
+// Never matches a real password; lets unknown emails take about as long as real ones to check.
+const DUMMY_HASH = '$2y$10$abcdefghijklmnopqrstuuYhGJ0b7k3U9oNn7yq8kHq5sJ2dJrV7e';
 
 $error = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = strtolower(trim($_POST['email'] ?? ''));
-    $password = $_POST['password'] ?? '';
-    $match    = null;
+    $email    = strtolower(trim(input_string($_POST, 'email')));
+    $password = input_string($_POST, 'password');
 
-    foreach (read_users() as $user) {
-        if (isset($user['Email']) && strtolower($user['Email']) === $email) {
-            $match = $user;
-            break;
-        }
-    }
+    $stmt = db()->prepare('SELECT email, password, type FROM account_table WHERE email = ?');
+    $stmt->execute([$email]);
+    $account = $stmt->fetch();
 
     // One generic message for every failure, so the page never reveals which emails are registered.
-    $hash = $match['Password'] ?? '$2y$10$usesomesillystringforsaltuuQ6p9cJ1b3FfPqk0YlYlJ6w3x5C2Wm';
-    if ($match !== null && is_string($password) && password_verify($password, $hash)) {
-        session_regenerate_id(true);
-        $_SESSION['user'] = [
-            'first_name' => $match['First Name'] ?? '',
-            'last_name'  => $match['LastName'] ?? '',
-            'dob'        => $match['DOB'] ?? '',
-            'gender'     => $match['Gender'] ?? '',
-            'email'      => $match['Email'],
-            'hometown'   => $match['Hometown'] ?? '',
-        ];
-        header('Location: mainmenu.php');
+    $valid = password_verify($password, $account['password'] ?? DUMMY_HASH);
+    if (csrf_valid() && $account && $valid) {
+        log_in($account['email'], $account['type']);
+        header('Location: ' . home_page_for($account['type']));
         exit;
     }
     $error = 'Email or password is incorrect.';
@@ -54,6 +46,7 @@ require 'header.php';
 </section>
 
 <form class="form-card" action="login.php" method="post">
+    <?= csrf_field() ?>
     <?php if ($flash): ?>
         <div class="notice" role="status"><?= htmlspecialchars($flash) ?></div>
     <?php endif; ?>

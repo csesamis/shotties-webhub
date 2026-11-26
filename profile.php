@@ -1,5 +1,21 @@
 <?php
-$pageTitle = 'Student profile';
+require_once 'auth.php';
+require_once 'db.php';
+$account = require_login('user');
+
+// The logged-in member's own details.
+$stmt = db()->prepare('SELECT * FROM user_table WHERE email = ?');
+$stmt->execute([$account['email']]);
+$member = $stmt->fetch();
+if (!$member) {
+    header('Location: logout.php');
+    exit;
+}
+$avatar = ($member['profile_image'] && is_file($member['profile_image']))
+    ? $member['profile_image']
+    : 'profile_images/default_' . strtolower($member['gender']) . '.svg';
+
+$pageTitle = 'My profile';
 
 // Student details for this submission.
 $student = [
@@ -12,11 +28,32 @@ $student = [
 require 'header.php';
 ?>
 <section class="page-intro">
-    <h1>Student profile</h1>
-    <p>The person behind ShottiesHub.</p>
+    <h1>My profile</h1>
+    <p>Your details as stored on ShottiesHub.</p>
 </section>
 
-<section class="profile-card">
+<section class="profile-card" aria-label="Member details">
+    <img class="profile-photo" src="<?= htmlspecialchars($avatar) ?>" alt="Profile picture of <?= htmlspecialchars($member['first_name']) ?>">
+    <dl class="profile-details">
+        <div><dt>Name</dt><dd><?= htmlspecialchars($member['first_name'] . ' ' . $member['last_name']) ?></dd></div>
+        <div><dt>Email</dt><dd><?= htmlspecialchars($member['email']) ?></dd></div>
+        <div><dt>Date of birth</dt><dd><?= $member['dob'] ? htmlspecialchars(date('j M Y', strtotime($member['dob']))) : 'Not set' ?></dd></div>
+        <div><dt>Gender</dt><dd><?= htmlspecialchars($member['gender']) ?></dd></div>
+        <div><dt>Hometown</dt><dd><?= htmlspecialchars($member['hometown']) ?></dd></div>
+        <div><dt>Supporting document</dt><dd>
+            <?php if ($member['resume_file']): ?>
+                <a href="<?= htmlspecialchars($member['resume_file']) ?>" target="_blank" rel="noopener">View uploaded PDF</a>
+            <?php else: ?>None uploaded<?php endif; ?>
+        </dd></div>
+    </dl>
+    <a class="btn" href="update_profile.php">Edit profile</a>
+</section>
+
+<section class="page-intro">
+    <h2>About this project's author</h2>
+</section>
+
+<section class="profile-card" aria-label="Student details">
     <?php if (is_file($student['photo'])): ?>
         <img class="profile-photo" src="<?= htmlspecialchars($student['photo']) ?>" alt="Photo of <?= htmlspecialchars($student['name']) ?>">
     <?php else: ?>

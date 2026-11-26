@@ -1,7 +1,10 @@
 <?php
+require_once 'auth.php';
+require_once 'db.php';
 require_once 'functions.php';
 require_once 'activities_data.php';
 require_once 'catalog_data.php';
+require_login('user');
 
 /**
  * Find the page a contribution's "related" label should link to:
@@ -25,20 +28,19 @@ function find_related_link(string $related): ?string
     return null;
 }
 
-// Look up the contribution by its ID.
-$id = $_GET['id'] ?? '';
+// Look up one approved contribution by its ID.
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $contribution = null;
-foreach (read_contributions() as $c) {
-    if (($c['ID'] ?? '') === $id) {
-        $contribution = $c;
-        break;
-    }
+if ($id !== false && $id !== null) {
+    $stmt = db()->prepare("SELECT * FROM community_table WHERE id = ? AND status = 'approved'");
+    $stmt->execute([$id]);
+    $contribution = $stmt->fetch() ?: null;
 }
 if ($contribution === null) {
     http_response_code(404);
 }
 
-$pageTitle = $contribution['Title'] ?? 'Contribution not found';
+$pageTitle = $contribution['title'] ?? 'Contribution not found';
 require 'header.php';
 ?>
 <?php if ($contribution === null): ?>
@@ -48,17 +50,17 @@ require 'header.php';
     <p style="margin-top:1.5rem"><a class="btn" href="community.php">Back to community</a></p>
 </section>
 <?php else:
-    $related = $contribution['Related'] ?? '';
+    $related = $contribution['related_activity'];
     $link    = find_related_link($related);
 ?>
 <article class="detail">
     <div class="detail-media">
-        <?php render_media($contribution['Media'] ?? '', $contribution['Title'] ?? 'Contribution', 'detail-image'); ?>
+        <?php render_media($contribution['contribution_image'] ?? '', $contribution['title'], 'detail-image'); ?>
     </div>
     <div class="detail-info">
-        <h1><?= htmlspecialchars($contribution['Title'] ?? '') ?></h1>
+        <h1><?= htmlspecialchars($contribution['title']) ?></h1>
         <dl class="activity-details">
-            <div><dt>Contributor</dt><dd><?= htmlspecialchars($contribution['Contributor'] ?? 'A Shottie') ?></dd></div>
+            <div><dt>Contributor</dt><dd><?= htmlspecialchars($contribution['first_name'] . ' ' . $contribution['last_name']) ?></dd></div>
             <div>
                 <dt>Related to</dt>
                 <dd>
@@ -70,7 +72,7 @@ require 'header.php';
                 </dd>
             </div>
         </dl>
-        <p><?= htmlspecialchars($contribution['Description'] ?? '') ?></p>
+        <p><?= htmlspecialchars($contribution['description'] ?? '') ?></p>
         <a class="btn btn-outline" href="community.php">Back to community</a>
     </div>
 </article>

@@ -314,3 +314,56 @@ body.is-loading main { opacity: .55; transition: opacity .15s; }
         font-weight: 600; text-decoration: none; background: var(--accent-tint); color: var(--accent);
     }
 }
+/* Status badges (shared by member and admin pages) */
+.status-badge { display: inline-block; padding: .15rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 700; border: 2px solid; }
+.status-pending  { background: #fff7e0; color: #6b4a00; border-color: #c9a227; }
+.status-approved { background: #e8f5ea; color: #1b5e20; border-color: #2e7d32; }
+.status-rejected { background: #fdecec; color: #8a1c1c; border-color: #b3261e; }
+.my-status { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.booking-list li { gap: .3rem; align-items: flex-start; }
+.field input[type="file"] { padding: .5rem; border: 2px dashed #b9a998; border-radius: 8px; background: #fff; font: inherit; }
+
+.menu-extra { color: var(--muted); }
+.field select { padding: .65rem .8rem; font: inherit; color: var(--ink); border: 2px solid #b9a998; border-radius: 8px; background: #fff; }
+
+/* Admin: darker navigation bar */
+.site-header.is-admin { background: #2b1a0c; border-bottom-color: #654321; }
+.is-admin .brand, .is-admin .site-nav a:not(.btn) { color: #fff; }
+.is-admin .site-nav a:not(.btn):hover { color: #f3ebe2; }
+.is-admin .btn { background: #f3ebe2; color: #2b1a0c; border-color: #f3ebe2; }
+.is-admin .btn:hover { background: #fff; border-color: #fff; }
+.admin-tag { margin-left: .4rem; padding: .1rem .6rem; border-radius: 999px; background: #f3ebe2; color: #2b1a0c; font: 700 .7rem var(--font-body); letter-spacing: .05em; text-transform: uppercase; vertical-align: middle; }
+
+/* Admin: tables, toolbars, row actions */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+.toolbar input[type="search"], .toolbar select { padding: .5rem .8rem; font: inherit; border: 2px solid #b9a998; border-radius: 8px; background: #fff; color: var(--ink); }
+.toolbar input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.toolbar .spacer { flex: 1; }
+.table-wrap { overflow-x: auto; border: 2px solid var(--accent); border-radius: var(--radius); }
+.data-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.data-table th, .data-table td { padding: .6rem .8rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--accent-tint); }
+.data-table thead th { background: var(--accent); color: #fff; white-space: nowrap; }
+.data-table tbody tr:hover { background: #faf6f1; }
+.data-table .thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--accent); display: block; }
+.cell-actions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.row-actions { display: flex; gap: .4rem; }
+.row-actions form, .inline-form { margin: 0; display: inline; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn-danger { background: #9b1c1c; border-color: #9b1c1c; color: #fff; }
+.btn-danger:hover { background: #6e1212; border-color: #6e1212; }
+.is-admin .btn-danger { background: #9b1c1c; border-color: #9b1c1c; color: #fff; }
+.form-card.wide { max-width: 760px; }
+.field textarea { padding: .65rem .8rem; font: inherit; color: var(--ink); border: 2px solid #b9a998; border-radius: 8px; min-height: 7rem; resize: vertical; }
+.field input[type="text"][readonly] { background: var(--accent-tint); }
+.result-count { color: var(--muted); margin: 0 0 .6rem; }
+
+/* Trade Checker results */
+.finder { max-width: 640px; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; padding: 1rem 0; }
+.result-card { display: flex; flex-direction: column; overflow: hidden; border: 2px solid var(--accent); border-radius: var(--radius); background: #fff; }
+.result-card.best { box-shadow: 0 6px 18px rgba(101, 67, 33, .28); }
+.result-image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--accent-tint); }
+.result-body { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; padding: 1rem 1.2rem 1.2rem; }
+.result-body h2 { margin: 0; font-family: var(--font-display); color: var(--accent); font-size: 1.25rem; }
+.result-body .item-note { margin: 0; }
